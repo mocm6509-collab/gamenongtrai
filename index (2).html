@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nông Trại Vui Vẻ - Bản Nâng Cấp Khay Hạt Giống</title>
+    <style>
+        :root {
+            --primary-color: #2ecc71;
+            --dark-color: #2c3e50;
+            --bg-color: #e8f5e9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: var(--dark-color);
+            margin: 5px 0 2px 0;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .header-status {
+            background-color: #fff;
+            padding: 4px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            width: 90%;
+            box-sizing: border-box;
+        }
+
+        .coin-txt { color: #f1c40f; font-size: 14px; }
+        .badge-tool { background: #e0f2f1; padding: 1px 6px; border-radius: 10px; font-size: 11px; }
+
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 10px;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #tab-shop, #tab-inventory {
+            overflow-y: auto;
+        }
+
+        h2 {
+            font-size: 13px;
+            margin: 0 0 5px 0;
+            color: var(--dark-color);
+            text-align: center;
+        }
+
+        /* === TRANG 1: VƯỜN TRỒNG CÂY === */
+        .garden-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        .grid-land {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 6px;
+            width: 100%;
+        }
+
+        .land-cell {
+            background-color: #8d6e63;
+            height: 65px;
+            border-radius: 6px;
+            border: 2px solid #5d4037;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            text-align: center;
+            padding: 2px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .land-cell.locked {
+            background-color: #7f8c8d;
+            border-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .lock-text { font-size: 9px; color: #f1c40f; }
+        .plant-emoji { font-size: 20px; line-height: 1; }
+
+        .progress-bar {
+            width: 90%;
+            background-color: #ddd;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 3px;
+            height: 4px;
+        }
+        .progress-fill { height: 100%; background-color: #2ecc71; width: 0%; }
+
+        /* KHU VỰC CÁC Ô CHỌN HẠT GIỐNG MỚI (THAY THẾ THANH TRƯỢT) */
+        .seeds-panel {
+            background: #fff3e0;
+            border: 1px solid #ffe0b2;
+            border-radius: 6px;
+            padding: 6px;
+        }
+        .seeds-panel-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #e65100;
+            margin-bottom: 4px;
+        }
+        .seeds-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .seed-btn-cell {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+            box-sizing: border-box;
+        }
+        .seed-btn-cell.active {
+            border: 2px solid #e67e22;
+            background: #fff8e1;
+            color: #e67e22;
+        }
+        .seed-btn-emoji { font-size: 16px; margin-bottom: 1px; }
+        .seed-btn-count { font-size: 9px; color: #666; }
+        .seed-btn-cell.active .seed-btn-count { color: #e67e22; }
+
+        /* BẢNG CÔNG CỤ */
+        .bottom-tools-panel {
+            background: #f9f9f9;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .tool-row { display: flex; gap: 4px; }
+        .tool-btn {
+            flex: 1;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 6px 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 11px;
+            text-align: center;
+        }
+        .tool-btn.active { background: #e67e22; border: 1px solid #d35400; }
+
+        /* === TRANG 2: CỬA HÀNG === */
+        .shop-grid { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; }
+        .shop-item {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 8px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .shop-info { display: flex; align-items: center; gap: 8px; }
+        .shop-emoji { font-size: 28px; }
+        .shop-details { font-size: 11px; color: #555; }
+        .shop-name { font-weight: bold; font-size: 13px; color: #000; }
+        .shop-price { color: #e67e22; font-weight: bold; }
+        .buy-btn {
+            background: var(--primary-color); color: white; border: none;
+            padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 11px;
+        }
+
+        /* === TRANG 3: QUẦY BÁN HÀNG === */
+        .conveyor-belt {
+            background: #34495e;
+            height: 50px;
+            border-radius: 6px;
+            margin: 5px 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            border: 3px solid #2c3e50;
+        }
+
+        .conveyor-items {
+            display: flex;
+            gap: 25px;
+            position: absolute;
+            left: 100%;
+            white-space: nowrap;
+        }
+
+        .animate-belt-once {
+            animation: moveBeltOnce 2.5s linear forwards;
+        }
+
+        @keyframes moveBeltOnce {
+            0% { left: 100%; }
+            100% { left: -150px; }
+        }
+
+        .belt-item { font-size: 26px; }
+        .cashier-desk { background: #d35400; color: white; padding: 6px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+        .sell-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+        
+        .sell-row {
+            display: flex;
+            flex-direction: column;
+            background: #f9f9f9;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            font-size: 12px;
+            gap: 6px;
+        }
+        .sell-controls { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+        .sell-input { width: 50px; padding: 4px; text-align: center; font-size: 12px; font-weight: bold; }
+
+        /* === TRANG 4: KHO LƯU TRỮ === */
+        .inventory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .inv-item { background: #f1f2f6; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px;}
+        .inv-emoji { font-size: 26px; }
+        .inv-name { font-weight: bold; font-size: 13px; }
+        .inv-details { font-size: 11px; color: #555; text-align: center; }
+
+        /* THANH MENU DƯỚI CÙNG */
+        .nav-tabs { display: flex; width: 100%; max-width: 500px; background: #ffffff; border-top: 2px solid #ddd; height: 50px; box-sizing: border-box; }
+        .tab-btn {
+            flex: 1; font-size: 11px; font-weight: bold; border: none; background: none; cursor: pointer; color: #7f8c8d;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+        }
+        .tab-btn.active { color: var(--primary-color); background-color: #f0fff4; }
+    </style>
+</head>
+<body>
+
+    <h1>🚜 NÔNG TRẠI VUI VẺ 🌾</h1>
+    
+    <div class="header-status">
+        <span class="coin-txt">🪙 Vàng: <span id="coin-display">10</span> xu</span>
+        <span class="badge-tool">💧 Nước: <span id="tool-water-count">0</span></span>
+        <span class="badge-tool">💩 Phân: <span id="tool-fertilizer-count">0</span></span>
+    </div>
+
+    <div class="main-container">
+        
+        <div id="tab-garden" class="tab-content active">
+            <h2>Vườn Ươm Cây Giống (3 × 4)</h2>
+            <div class="garden-container">
+                <div class="grid-land" id="land-grid"></div>
+
+                <div class="seeds-panel">
+                    <div class="seeds-panel-title">🎒 Khay chọn hạt giống để gieo:</div>
+                    <div class="seeds-grid" id="seeds-buttons-grid"></div>
+                </div>
+
+                <div class="bottom-tools-panel">
+                    <div class="tool-row">
+                        <button id="tool-water" class="tool-btn" onclick="selectTool('water')">💧 Tưới Nước</button>
+                        <button id="tool-fertilizer" class="tool-btn" onclick="selectTool('fertilizer')">💩 Bón Phân</button>
+                        <button id="tool-harvest" class="tool-btn" onclick="selectTool('harvest')">🧺 Thu Hoạch</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-shop" class="tab-content">
+            <h2>Cửa Hàng Vật Tư & Hạt Giống</h2>
+            <div class="shop-grid" id="shop-items-grid"></div>
+        </div>
+
+        <div id="tab-sell" class="tab-content">
+            <h2>Băng Chuyền Nông Sản Xuất Khẩu</h2>
+            <div class="conveyor-belt">
+                <div class="conveyor-items" id="belt-items-container"></div>
+            </div>
+            <div class="cashier-desk">🏪 QUẦY THU NGÂN TỰ ĐỘNG</div>
+            <div class="sell-list" id="sell-list-container"></div>
+        </div>
+
+        <div id="tab-inventory" class="tab-content">
+            <h2>Kho Nông Sản Đã Thu Hoạch</h2>
+            <div class="inventory-grid" id="inventory-items-grid"></div>
+        </div>
+
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('garden')"><span>🌱</span>Vườn Cây</button>
+        <button class="tab-btn" onclick="switchTab('shop')"><span>🏪</span>Cửa Hàng</button>
+        <button class="tab-btn" onclick="switchTab('sell')"><span>💰</span>Quầy Bán</button>
+        <button class="tab-btn" onclick="switchTab('inventory')"><span>📦</span>Kho Đồ</button>
+    </div>
+
+<script>
+    // === BỘ ENGINE PHÁT m THANH ===
+    const AudioEngine = {
+        ctx: null,
+        init() {
+            if (!this.ctx) {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        },
+        playTick() {
+            this.init();
+            let osc = this.ctx.createOscillator();
+            let gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.012, this.ctx.currentTime); 
+            gain.gain.exponentialRampToValueAtTime(0.00001, this.ctx.currentTime + 0.04);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.04);
+        },
+        playWater() {
+            this.init();
+            let now = this.ctx.currentTime;
+            let duration = 0.25;
+            let bufferSize = this.ctx.sampleRate * duration;
+            let buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            let data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            let noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            let filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+            let gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.linearRampToValueAtTime(0, now + duration);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+        },
+        playFertilizer() {
+            this.init();
+            let now = this.ctx.currentTime;
+            for (let i = 0; i < 6; i++) {
+                let timeOffset = now + (i * 0.06);
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150 + (i * 40), timeOffset);
+                gain.gain.setValueAtTime(0.06, timeOffset);
+                gain.gain.exponentialRampToValueAtTime(0.0001, timeOffset + 0.04);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(timeOffset);
+                osc.stop(timeOffset + 0.04);
+            }
+        },
+        playCoin() {
+            this.init();
+            let now = this.ctx.currentTime;
+            let osc1 = this.ctx.createOscillator();
+            let osc2 = this.ctx.createOscillator();
+            let gain = this.ctx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(987.77, now);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(1318.51, now);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.00001, now + 0.6);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.6);
+            osc2.stop(now + 0.6);
+        }
+    };
+
+    const cropsConfig = {
+        apple:      { emoji: "🍎", name: "Táo", cost: 10, baseTime: 10 },
+        tomato:     { emoji: "🍅", name: "Cà chua", cost: 30, baseTime: 30 },
+        strawberry: { emoji: "🍓", name: "Dâu tây", cost: 50, baseTime: 60 },
+        mango:      { emoji: "🥭", name: "Xoài", cost: 200, baseTime: 120 },
+        carrot:     { emoji: "🥕", name: "Cà rốt", cost: 500, baseTime: 240 },
+        orange:     { emoji: "🍊", name: "Cam", cost: 1000, baseTime: 400 },
+        cucumber:   { emoji: "🥒", name: "Dưa chuột", cost: 5000, baseTime: 600 },
+        broccoli:   { emoji: "🥦", name: "Súp lơ", cost: 15000, baseTime: 800 }
+    };
+
+    const unlockCosts = [500, 2000, 3500, 5000, 10000, 15000, 20000, 35000, 50000, 100000, 150000];
+
+    let gameState = {
+        coins: 10, 
+        unlockedLands: 1, 
+        waterCount: 0,
+        fertilizerCount: 0,
+        seedsInventory: { apple: 0, tomato: 0, strawberry: 0, mango: 0, carrot: 0, orange: 0, cucumber: 0, broccoli: 0 },
+        detailedInventory: { apple: [], tomato: [], strawberry: [], mango: [], carrot: [], orange: [], cucumber: [], broccoli: [] },
+        lands: Array(12).fill(null).map(() => ({
+            isPlanted: false, cropKey: null, progress: 0, isWatered: false, isFertilized: false, timeLeft: 0, lastSavedTime: 0
+        }))
+    };
+
+    let selectedTool = null;
+    let selectedSeedKey = null; // Biến ghi nhớ hạt giống đang chọn bằng ô bấm
+    let activeTimers = Array(12).fill(null);
+
+    function saveGame() {
+        const now = Date.now();
+        for (let i = 0; i < 12; i++) {
+            if (gameState.lands[i].isPlanted && gameState.lands[i].timeLeft > 0) {
+                gameState.lands[i].lastSavedTime = now;
+            }
+        }
+        localStorage.setItem("happy_farm_v6_gridseeds", JSON.stringify(gameState));
+        
+        document.getElementById("coin-display").innerText = gameState.coins;
+        document.getElementById("tool-water-count").innerText = gameState.waterCount;
+        document.getElementById("tool-fertilizer-count").innerText = gameState.fertilizerCount;
+    }
+
+    function loadGame() {
+        if (localStorage.getItem("happy_farm_v6_gridseeds")) {
+            const savedData = JSON.parse(localStorage.getItem("happy_farm_v6_gridseeds"));
+            
+            gameState.coins = savedData.coins;
+            gameState.unlockedLands = savedData.unlockedLands;
+            gameState.waterCount = savedData.waterCount || 0;
+            gameState.fertilizerCount = savedData.fertilizerCount || 0;
+            gameState.seedsInventory = savedData.seedsInventory || { apple: 0, tomato: 0, strawberry: 0, mango: 0, carrot: 0, orange: 0, cucumber: 0, broccoli: 0 };
+            gameState.detailedInventory = savedData.detailedInventory || { apple: [], tomato: [], strawberry: [], mango: [], carrot: [], orange: [], cucumber: [], broccoli: [] };
+            
+            if (savedData.lands) {
+                const now = Date.now();
+                for (let i = 0; i < 12; i++) {
+                    if (savedData.lands[i]) {
+                        let land = savedData.lands[i];
+                        
+                        if (land.isPlanted && land.timeLeft > 0 && land.lastSavedTime > 0) {
+                            let secondsPassed = Math.floor((now - land.lastSavedTime) / 1000);
+                            land.timeLeft = Math.max(0, land.timeLeft - secondsPassed);
+                            
+                            const totalTime = cropsConfig[land.cropKey].baseTime;
+                            const initialTime = land.isWatered ? Math.max(1, Math.floor(totalTime / 2)) : totalTime;
+                            land.progress = ((initialTime - land.timeLeft) / initialTime) * 100;
+                        }
+                        gameState.lands[i] = land;
+                        
+                        if (land.isPlanted && land.timeLeft > 0) {
+                            startLandTimer(i);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    function switchTab(tabName) {
+        AudioEngine.init();
+        document.querySelectorAll('.nav-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+
+        if (tabName === 'garden') renderGarden();
+        if (tabName === 'shop') renderShop();
+        if (tabName === 'sell') renderSellWindow();
+        if (tabName === 'inventory') renderInventory();
+    }
+
+    function startLandTimer(index) {
+        if (activeTimers[index]) clearInterval(activeTimers[index]);
+        
+        const land = gameState.lands[index];
+        const totalTime = cropsConfig[land.cropKey].baseTime;
+        const initialTime = land.isWatered ? Math.max(1, Math.floor(totalTime / 2)) : totalTime;
+
+        activeTimers[index] = setInterval(() => {
+            if (land.timeLeft > 0) {
+                land.timeLeft--;
+                land.progress = ((initialTime - land.timeLeft) / initialTime) * 100;
+                
+                if (document.getElementById('tab-garden').classList.contains('active')) {
+                    AudioEngine.playTick();
+                }
+            } else {
+                land.timeLeft = 0;
+                land.progress = 100;
+                clearInterval(activeTimers[index]);
+                activeTimers[index] = null;
+            }
+            
+            if (document.getElementById('tab-garden').classList.contains('active')) {
+                renderLandCellOnly(index); // Chỉ cập nhật đúng ô đất đó để chống rung giật khay hạt giống
+            }
+        }, 1000);
+    }
+
+    // === QUẢN LÝ KHU VƯỜN ===
+    function selectTool(tool) {
+        AudioEngine.init();
+        // Nếu đang chọn hạt giống thì bỏ chọn hạt giống để dùng công cụ
+        if (selectedSeedKey) {
+            selectedSeedKey = null;
+            renderSeedButtons();
+        }
+
+        document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+        if (selectedTool === tool) {
+            selectedTool = null;
+        } else {
+            selectedTool = tool;
+            document.getElementById(`tool-${tool}`).classList.add('active');
+        }
+    }
+
+    // Chọn hạt giống từ ô bấm
+    function selectSeed(key) {
+        AudioEngine.init();
+        // Bỏ chọn công cụ khác nếu đang bật
+        selectedTool = null;
+        document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+
+        if (selectedSeedKey === key) {
+            selectedSeedKey = null;
+        } else {
+            selectedSeedKey = key;
+        }
+        renderSeedButtons();
+    }
+
+    // Vẽ danh sách các ô bấm chọn hạt giống
+    function renderSeedButtons() {
+        const container = document.getElementById("seeds-buttons-grid");
+        container.innerHTML = "";
+
+        Object.keys(cropsConfig).forEach(key => {
+            const crop = cropsConfig[key];
+            const count = gameState.seedsInventory[key] || 0;
+            
+            const btn = document.createElement("div");
+            btn.className = "seed-btn-cell";
+            if (selectedSeedKey === key) btn.classList.add("active");
+            
+            btn.innerHTML = `
+                <div class="seed-btn-emoji">${crop.emoji}</div>
+                <div>${crop.name}</div>
+                <div class="seed-btn-count">Có: ${count}</div>
+            `;
+            btn.onclick = () => selectSeed(key);
+            container.appendChild(btn);
+        });
+    }
+
+    // Hàm vẽ riêng một ô đất giúp màn hình mượt mà không bị load lại cả trang cây gây giật lag
+    function renderLandCellOnly(i) {
+        const cell = document.getElementsByClassName("land-cell")[i];
+        if (!cell) return;
+
+        if (i >= gameState.unlockedLands) {
+            return; 
+        }
+
+        const land = gameState.lands[i];
+        if (!land.isPlanted) {
+            cell.className = "land-cell";
+            cell.innerHTML = "🟫<br><span style='font-size:10px;color:#e2af9d;'>Đất trống</span>";
+        } else {
+            let html = `<span class="plant-emoji">${cropsConfig[land.cropKey].emoji}</span>`;
+            
+            if (land.timeLeft > 0) {
+                html += `<span style="font-size:10px; color:#f1c40f;">${land.timeLeft}s</span>`;
+                html += `<div class="progress-bar"><div class="progress-fill" style="width: ${land.progress}%"></div></div>`;
+            } else {
+                html += `<span style="font-size:9px; color:#2ecc71; font-weight:bold;">CHÍN!</span>`;
+            }
+
+            let statusBadges = "";
+            if (land.isWatered) statusBadges += "💧";
+            if (land.isFertilized) statusBadges += "💩";
+            if(statusBadges) html += `<div style="font-size:9px;">${statusBadges}</div>`;
+
+            cell.innerHTML = html;
+        }
+    }
+
+    function renderGarden() {
+        const grid = document.getElementById("land-grid");
+        grid.innerHTML = "";
+        renderSeedButtons();
+
+        for (let i = 0; i < 12; i++) {
+            const cell = document.createElement("div");
+            cell.className = "land-cell";
+            grid.appendChild(cell);
+            
+            if (i >= gameState.unlockedLands) {
+                cell.classList.add("locked");
+                const cost = unlockCosts[i - 1];
+                cell.innerHTML = `🔒<br><div class="lock-text">Mở: ${cost}</div>`;
+                cell.onclick = () => buyLand(i, cost);
+            } else {
+                cell.onclick = () => clickLand(i);
+                renderLandCellOnly(i);
+            }
+        }
+    }
+
+    function clickLand(index) {
+        AudioEngine.init();
+        const land = gameState.lands[index];
+        
+        // Nếu có công cụ đang bật thì chạy công cụ trước
+        if (selectedTool === 'harvest') {
+            if (land.isPlanted && land.timeLeft <= 0) {
+                let fruitCount = Math.floor(Math.random() * 5) + 1;
+
+                for (let i = 0; i < fruitCount; i++) {
+                    gameState.detailedInventory[land.cropKey].push({
+                        fertilized: land.isFertilized
+                    });
+                }
+
+                alert(`🧺 Thu hoạch được: +${fruitCount} quả ${cropsConfig[land.cropKey].name}!`);
+                
+                if (activeTimers[index]) {
+                    clearInterval(activeTimers[index]);
+                    activeTimers[index] = null;
+                }
+                
+                gameState.lands[index] = { isPlanted: false, cropKey: null, progress: 0, isWatered: false, isFertilized: false, timeLeft: 0, lastSavedTime: 0 };
+                saveGame();
+                renderGarden();
+            } else if (land.isPlanted) {
+                alert("Hoa quả chưa chín!");
+            }
+            return;
+        }
+
+        if (selectedTool === 'water') {
+            if (land.isPlanted && land.timeLeft > 0) {
+                if (gameState.waterCount <= 0) { return alert("Hết nước thần tốc!"); }
+                if (!land.isWatered) {
+                    AudioEngine.playWater();
+                    land.isWatered = true;
+                    gameState.waterCount--;
+                    land.timeLeft = Math.max(1, Math.floor(land.timeLeft / 2));
+                    saveGame();
+                    startLandTimer(index);
+                    renderLandCellOnly(index);
+                }
+            }
+            return;
+        }
+
+        if (selectedTool === 'fertilizer') {
+            if (land.isPlanted && land.timeLeft > 0) {
+                if (gameState.fertilizerCount <= 0) { return alert("Hết phân bón siêu cấp!"); }
+                if (!land.isFertilized) {
+                    AudioEngine.playFertilizer();
+                    land.isFertilized = true;
+                    gameState.fertilizerCount--;
+                    saveGame();
+                    renderLandCellOnly(index);
+                }
+            }
+            return;
+        }
+
+        // LOGIC GIEO HẠT TỪ Ô BẤM ĐÃ CHỌN
+        if (!land.isPlanted) {
+            if (!selectedSeedKey) {
+                alert("Vui lòng chọn một ô hạt giống ở khay phía dưới trước khi gieo!");
+                return;
+            }
+            if (gameState.seedsInventory[selectedSeedKey] <= 0) {
+                alert("Bạn không còn hạt giống loại này, hãy vào Cửa Hàng mua thêm!");
+                return;
+            }
+            
+            gameState.seedsInventory[selectedSeedKey]--;
+            const crop = cropsConfig[selectedSeedKey];
+            
+            land.isPlanted = true;
+            land.cropKey = selectedSeedKey;
+            land.timeLeft = crop.baseTime;
+            land.progress = 0;
+            land.isWatered = false;
+            land.isFertilized = false;
+            
+            saveGame();
+            startLandTimer(index);
+            renderSeedButtons(); // Cập nhật lại số lượng hạt giống hiển thị trong khay ô bấm
+            renderLandCellOnly(index);
+        }
+    }
+
+    function buyLand(index, cost) {
+        if (gameState.coins >= cost) {
+            gameState.coins -= cost;
+            gameState.unlockedLands++;
+            saveGame();
+            renderGarden();
+        } else { alert(`Cần ${cost} xu để mở ô đất!`); }
+    }
+
+    // === CỬA HÀNG ===
+    function renderShop() {
+        const grid = document.getElementById("shop-items-grid");
+        grid.innerHTML = "";
+
+        createShopElement(grid, "💧", "Nước Thần Tốc", "50 xu", "Giảm 50% thời gian lớn", () => buyItem('water', 50));
+        createShopElement(grid, "💩", "Phân Bón Siêu Cấp", "100 xu", "Quả bón phân bán lãi: 10-20 xu/quả", () => buyItem('fertilizer', 100));
+
+        Object.keys(cropsConfig).forEach(key => {
+            const crop = cropsConfig[key];
+            createShopElement(grid, `🫘 (➔${crop.emoji})`, `Hạt giống ${crop.name}`, `${crop.cost} xu`, `Thời gian lớn: ${crop.baseTime}s`, () => buySeed(key, crop.cost));
+        });
+    }
+
+    function createShopElement(grid, emoji, name, price, desc, clickEvent) {
+        const item = document.createElement("div");
+        item.className = "shop-item";
+        item.innerHTML = `
+            <div class="shop-info">
+                <div class="shop-emoji">${emoji}</div>
+                <div class="shop-details">
+                    <div class="shop-name">${name}</div>
+                    <div class="shop-price">Giá: ${price}</div>
+                    <div>${desc}</div>
+                </div>
+            </div>
+            <button class="buy-btn">Mua 1</button>
+        `;
+        item.querySelector('button').onclick = clickEvent;
+        grid.appendChild(item);
+    }
+
+    function buyItem(type, cost) {
+        if (gameState.coins >= cost) {
+            gameState.coins -= cost;
+            if(type === 'water') gameState.waterCount++;
+            if(type === 'fertilizer') gameState.fertilizerCount++;
+            saveGame();
+            alert("Mua thành công!");
+        } else { alert("Không đủ xu!"); }
+    }
+
+    function buySeed(key, cost) {
+        if (gameState.coins >= cost) {
+            gameState.coins -= cost;
+            gameState.seedsInventory[key] = (gameState.seedsInventory[key] || 0) + 1;
+            saveGame();
+            alert(`Đã mua 1 hạt giống ${cropsConfig[key].name}!`);
+        } else { alert("Không đủ xu!"); }
+    }
+
+    // === QUẦY BÁN HÀNG ===
+    function renderSellWindow() {
+        const container = document.getElementById("sell-list-container");
+        container.innerHTML = "";
+        let hasItems = false;
+
+        Object.keys(gameState.detailedInventory).forEach(key => {
+            const list = gameState.detailedInventory[key];
+            const totalCount = list.length;
+            
+            if (totalCount > 0) {
+                hasItems = true;
+                const crop = cropsConfig[key];
+                
+                const fertCount = list.filter(item => item.fertilized).length;
+                const normalCount = totalCount - fertCount;
+
+                const row = document.createElement("div");
+                row.className = "sell-row";
+                row.innerHTML = `
+                    <div>${crop.emoji} <b>Nông sản ${crop.name}</b> (Tổng số: ${totalCount} quả)</div>
+                    <div style="font-size: 11px; color: #666;">(Gồm: ${fertCount} quả bón phân | ${normalCount} quả thường)</div>
+                    <div class="sell-controls">
+                        <div>
+                            Số lượng: <input type="number" id="input-sell-${key}" class="sell-input" min="1" max="${totalCount}" value="${totalCount}">
+                        </div>
+                        <button class="sell-btn" onclick="sellCustomAmount('${key}')">Bán quả</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+        });
+
+        if (!hasItems) {
+            container.innerHTML = `<div style="text-align:center; color:#95a5a6; padding: 15px; font-size:12px;">Kho rỗng!</div>`;
+        }
+    }
+
+    function sellCustomAmount(key) {
+        const inputVal = parseInt(document.getElementById(`input-sell-${key}`).value);
+        const list = gameState.detailedInventory[key];
+        
+        if (isNaN(inputVal) || inputVal <= 0 || inputVal > list.length) {
+            alert("Số lượng chọn bán không đúng!");
+            return;
+        }
+
+        const beltContainer = document.getElementById("belt-items-container");
+        const crop = cropsConfig[key];
+        
+        beltContainer.innerHTML = "";
+        beltContainer.classList.remove("animate-belt-once");
+        
+        for (let j = 0; j < inputVal; j++) {
+            const itemSpan = document.createElement("span");
+            itemSpan.className = "belt-item";
+            itemSpan.innerText = crop.emoji;
+            beltContainer.appendChild(itemSpan);
+        }
+        
+        void beltContainer.offsetWidth; 
+        beltContainer.classList.add("animate-belt-once");
+
+        let totalMoneyEarned = 0;
+        let totalProfitOnly = 0;
+
+        for (let i = 0; i < inputVal; i++) {
+            const currentFruit = list.pop(); 
+            let profitForThisFruit = 0;
+
+            if (currentFruit.fertilized) {
+                profitForThisFruit = Math.floor(Math.random() * (20 - 10 + 1)) + 10;
+            } else {
+                profitForThisFruit = Math.floor(Math.random() * (10 - 5 + 1)) + 5;
+            }
+
+            totalProfitOnly += profitForThisFruit;
+            totalMoneyEarned += (crop.cost + profitForThisFruit);
+        }
+
+        gameState.coins += totalMoneyEarned;
+        saveGame();
+        
+        setTimeout(() => {
+            AudioEngine.playCoin();
+            renderSellWindow();
+            alert(`💰 Bán đơn hàng xong!\nSố quả: ${inputVal}\nNhận về: +${totalMoneyEarned} xu (Lãi ròng: +${totalProfitOnly} xu).`);
+        }, 1500);
+    }
+
+    // === KHO ĐỒ ===
+    function renderInventory() {
+        const grid = document.getElementById("inventory-items-grid");
+        grid.innerHTML = "";
+
+        Object.keys(gameState.detailedInventory).forEach(key => {
+            const list = gameState.detailedInventory[key];
+            const crop = cropsConfig[key];
+
+            const fertCount = list.filter(item => item.fertilized).length;
+            const normalCount = list.length - fertCount;
+
+            const item = document.createElement("div");
+            item.className = "inv-item";
+            item.innerHTML = `
+                <div class="inv-emoji">${crop.emoji}</div>
+                <div class="inv-name">${crop.name}</div>
+                <div class="inv-count">${list.length} quả</div>
+                <div class="inv-details">Có phân: ${fertCount}<br>Thường: ${normalCount}</div>
+            `;
+            grid.appendChild(item);
+        });
+    }
+
+    window.onload = function() {
+        loadGame();
+        document.getElementById("coin-display").innerText = gameState.coins;
+        document.getElementById("tool-water-count").innerText = gameState.waterCount;
+        document.getElementById("tool-fertilizer-count").innerText = gameState.fertilizerCount;
+        renderGarden();
+    };
+</script>
+</body>
+</html>
